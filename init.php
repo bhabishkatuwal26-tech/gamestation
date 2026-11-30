@@ -1,16 +1,14 @@
 <?php
-  // =====================================================================
+
   // init.php - loaded first by every page.
   // Loads db.php, then sets up security headers, sessions, CSRF, captcha,
   // input filtering and the Twig template engine - all in one place.
-  // =====================================================================
-
   require_once __DIR__ . "/vendor/autoload.php";
 
-  // ---------- Database connection (settings live in db.php) ----------
+  // Database connection (settings live in db.php)
   require_once __DIR__ . "/db.php";
 
-  // ---------- Security headers ----------
+  // Security headers
   $nonce = base64_encode(random_bytes(16));   // only OUR inline scripts/styles may run
   header_remove("X-Powered-By");
   header("X-Frame-Options: DENY");
@@ -22,7 +20,7 @@
        . "img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; "
        . "base-uri 'self'; object-src 'none'");
 
-  // ---------- Sessions ----------
+  // Sessions
   ini_set("session.use_strict_mode", "1");
   session_set_cookie_params([
       "httponly" => true,
