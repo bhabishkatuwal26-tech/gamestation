@@ -1,10 +1,8 @@
 <?php
-  // =====================================================================
   // db.php - database connection, loaded by init.php.
   // Tables are created by database.sql (import it once in phpMyAdmin).
-  // =====================================================================
 
-  // ---------- Database settings (tables are created by database.sql) ----------
+  // Database settings (tables are created by database.sql)
   const DB_HOST = "mi-linux.wlv.ac.uk";
   const DB_USER = "2554612";
   const DB_PASS = "cfb620";
