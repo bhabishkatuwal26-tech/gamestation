@@ -1,0 +1,28 @@
+0000000000000000000000000000000000000000 a61e8d01924f4a88b69505991508d963d8203120 Dilip Tamang <tamangdilip966@gmail.com> 1795726163 +0000	commit (initial): Initial Atelier clothes store
+a61e8d01924f4a88b69505991508d963d8203120 dad34594ed0fc5964367020e4e70ed7dcd5a8d7e Dilip Tamang <tamangdilip966@gmail.com> 1796047460 +0000	commit: Rename store to Clothes and fix mobile hero overflow
+dad34594ed0fc5964367020e4e70ed7dcd5a8d7e baf6f60ee208e7e50f2ed5fd90de422ee06e40eb Dilip Tamang <tamangdilip966@gmail.com> 1796053753 +0000	commit: Keep the database password out of git
+baf6f60ee208e7e50f2ed5fd90de422ee06e40eb 96ca73be066cd5b2527e879d66874933867cf00b Dilip Tamang <tamangdilip966@gmail.com> 1796053754 +0000	commit: Switch the database to video games (store_games table)
+96ca73be066cd5b2527e879d66874933867cf00b 693765a8e8a12a8a7a38b39626335e251bcc82d4 Dilip Tamang <tamangdilip966@gmail.com> 1796053755 +0000	commit: Shared setup for games: validation lists, login helpers, db.php
+693765a8e8a12a8a7a38b39626335e251bcc82d4 2a2acab10cdfe2802a1ec01727edecd989793c4a Dilip Tamang <tamangdilip966@gmail.com> 1796053756 +0000	commit: Store home page listing every game
+2a2acab10cdfe2802a1ec01727edecd989793c4a bcc6e255bd7405f1ef1ef045d86bf0f01b538d71 Dilip Tamang <tamangdilip966@gmail.com> 1796053757 +0000	commit: Add game page for admins
+bcc6e255bd7405f1ef1ef045d86bf0f01b538d71 948b43db2cd13fd17606b4197fe660e06e0850f4 Dilip Tamang <tamangdilip966@gmail.com> 1796053758 +0000	commit: Delete game page for admins
+948b43db2cd13fd17606b4197fe660e06e0850f4 25bbb753ec3fc5c108cda449dbeb2ff3267214d6 Dilip Tamang <tamangdilip966@gmail.com> 1796053759 +0000	commit: Second AJAX search: type-ahead box with keyboard control
+25bbb753ec3fc5c108cda449dbeb2ff3267214d6 b7839807b3844da8ddd6a135e065b1b926ceaca8 Dilip Tamang <tamangdilip966@gmail.com> 1796053761 +0000	commit: Separate admin login page
+b7839807b3844da8ddd6a135e065b1b926ceaca8 b9ee6147dab326cb2296174c3b907874f567f1a6 Dilip Tamang <tamangdilip966@gmail.com> 1796053761 +0000	commit: Logout page (POST with CSRF token only)
+b9ee6147dab326cb2296174c3b907874f567f1a6 3aeb1afb20cc86b8dcc4b3cc552dae99dc7dae22 Dilip Tamang <tamangdilip966@gmail.com> 1796053763 +0000	commit: Dark red Game Station theme and login-only menu
+3aeb1afb20cc86b8dcc4b3cc552dae99dc7dae22 dad34594ed0fc5964367020e4e70ed7dcd5a8d7e Dilip Tamang <tamangdilip966@gmail.com> 1796053775 +0000	reset: moving to dad3459
+dad34594ed0fc5964367020e4e70ed7dcd5a8d7e 908e0db13edb6faac9ca7c452a450a37b05c99ce Dilip Tamang <tamangdilip966@gmail.com> 1796053784 +0000	commit: Keep the database password out of git
+908e0db13edb6faac9ca7c452a450a37b05c99ce 930f20c5e876e4d1b816e8d577ca804487ef0fff Dilip Tamang <tamangdilip966@gmail.com> 1796053785 +0000	commit: Switch the database to video games (store_games table)
+930f20c5e876e4d1b816e8d577ca804487ef0fff ed8ae89d291a6deb20838b0360c4f5f9995c9f76 Dilip Tamang <tamangdilip966@gmail.com> 1796053787 +0000	commit: Shared setup for games: validation lists, login helpers, db.php
+ed8ae89d291a6deb20838b0360c4f5f9995c9f76 bb8fff49bbde4a44285d3e27feae3eedd6bb6bf9 Dilip Tamang <tamangdilip966@gmail.com> 1796053788 +0000	commit: Store home page listing every game
+bb8fff49bbde4a44285d3e27feae3eedd6bb6bf9 847d32606dcab0a35b90e4f79eb51b2e5b4c2d35 Dilip Tamang <tamangdilip966@gmail.com> 1796053790 +0000	commit: Game details page with admin edit form
+847d32606dcab0a35b90e4f79eb51b2e5b4c2d35 a32b45f7aa9dd48dcd61e9290d6869ac9657f68f Dilip Tamang <tamangdilip966@gmail.com> 1796053792 +0000	commit: Add game page for admins
+a32b45f7aa9dd48dcd61e9290d6869ac9657f68f 66940ad7848bcf5a8fd7abf1d0364f8b4f96e566 Dilip Tamang <tamangdilip966@gmail.com> 1796053793 +0000	commit: Delete game page for admins
+66940ad7848bcf5a8fd7abf1d0364f8b4f96e566 a1a3d65da754f7f1c11c79ca7db90a80f72659c5 Dilip Tamang <tamangdilip966@gmail.com> 1796053794 +0000	commit: Search games by title, publisher, genre, platform, year and price
+a1a3d65da754f7f1c11c79ca7db90a80f72659c5 62102a9d283c1b5007936c45a8479ce3f34f5082 Dilip Tamang <tamangdilip966@gmail.com> 1796053796 +0000	commit: Second AJAX search: type-ahead box with keyboard control
+62102a9d283c1b5007936c45a8479ce3f34f5082 dc7e1305fe807744402e40939455bbb04983681c Dilip Tamang <tamangdilip966@gmail.com> 1796053797 +0000	commit: Customer login and sign-up page
+dc7e1305fe807744402e40939455bbb04983681c 79636f629b7fcf597e5e823f99aea028c285edfe Dilip Tamang <tamangdilip966@gmail.com> 1796053799 +0000	commit: Separate admin login page
+79636f629b7fcf597e5e823f99aea028c285edfe 088f8fabeaeca589cae10b842aeed63f9647aede Dilip Tamang <tamangdilip966@gmail.com> 1796053800 +0000	commit: Logout page (POST with CSRF token only)
+088f8fabeaeca589cae10b842aeed63f9647aede 9be5692971071bcaae70c6ff4c731997f8c0bfc5 Dilip Tamang <tamangdilip966@gmail.com> 1796053802 +0000	commit: Contact Us page
+9be5692971071bcaae70c6ff4c731997f8c0bfc5 a2228239dc71d936bc423a3be73b6b75d21e7c30 Dilip Tamang <tamangdilip966@gmail.com> 1796053803 +0000	commit: Dark red Game Station theme and login-only menu
+a2228239dc71d936bc423a3be73b6b75d21e7c30 b890c51e8d5b741ad44b0266ec8a8f228a3f2141 Dilip Tamang <tamangdilip966@gmail.com> 1796053819 +0000	commit: Add README with features, security and setup steps
