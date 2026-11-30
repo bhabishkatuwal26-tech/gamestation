@@ -1,5 +1,6 @@
 <?php
   // ADMIN LOGIN: admins can add, edit and delete games
+  //
   require "init.php";
 
   // Already logged in as admin? Go straight to the store
