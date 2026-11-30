@@ -1,5 +1,6 @@
 <?php
   // DELETE: remove a game (admins only, POST only)
+  //
   require "init.php";
   require_admin();
   check_csrf();
