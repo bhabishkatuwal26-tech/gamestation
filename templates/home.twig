@@ -1,0 +1,71 @@
+{% extends "base.twig" %}
+{% import "base.twig" as ui %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">New releases &middot; {{ "now"|date("Y") }}</p>
+    <h1>Press start<br>on your next <em>game</em>.</h1>
+    <p>The biggest games for PC, PlayStation, Xbox, Switch and mobile &mdash; from Zelda and
+       Elden Ring to Call of Duty. Browse the store or search by genre, platform, year and price.</p>
+    <div class="btns">
+      <a class="btn" href="#shop">Shop games</a>
+      <a class="btn ghost" href="search-game.php">Find a game</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="art-a"></div>
+    <div class="art-b"></div>
+  </div>
+</section>
+
+<section class="perks">
+  <div><b>Every platform</b><span>PC, PlayStation 5, Xbox, Switch and mobile.</span></div>
+  <div><b>Top publishers</b><span>Nintendo, Sony, Microsoft, EA and more.</span></div>
+  <div><b>Player account</b><span>Sign up in seconds to shop faster.</span></div>
+</section>
+
+<div class="head">
+  <div>
+    <p class="eyebrow">Pick your platform</p>
+    <h2>Shop by platform</h2>
+  </div>
+</div>
+<div class="chips">
+  {% for pl in platforms %}<a class="chip" href="search-game.php?platform={{ pl|url_encode }}">{{ pl }}</a>{% endfor %}
+</div>
+
+<div class="head" id="shop">
+  <div>
+    <p class="eyebrow">The store</p>
+    <h2>All games</h2>
+  </div>
+  <div class="chips">
+    {% for gn in genres %}<a class="chip" href="search-game.php?genre={{ gn|url_encode }}">{{ gn }}</a>{% endfor %}
+  </div>
+</div>
+
+{% if msg == 'added' %}<div class="note ok">Game added.</div>
+{% elseif msg == 'deleted' %}<div class="note bad">Game deleted.</div>
+{% elseif msg == 'invalid' %}<div class="note bad">Please check the form: title, publisher, genre, platform, a valid year and a valid price are required.</div>
+{% endif %}
+
+<div class="grid">
+  {% for g in games %}
+    {{ ui.card(g) }}
+  {% else %}
+    <p class="soft">No games yet.</p>
+  {% endfor %}
+</div>
+
+{% if is_admin %}
+  <section id="manage">
+    <div class="head"><div><p class="eyebrow">Admin</p><h2>Add a new game</h2></div></div>
+    <form class="stack panel" action="add-game.php" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {{ ui.game_fields(null, publishers, genres, platforms) }}
+      <button class="btn" type="submit">Add game</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

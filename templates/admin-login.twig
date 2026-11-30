@@ -1,0 +1,21 @@
+{% extends "base.twig" %}
+{% import "base.twig" as ui %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+<p class="eyebrow">Admin Login</p>
+<h1>Staff only</h1>
+<p class="soft">Log in to add, edit and delete games.</p>
+
+{% if error %}<div class="note bad">{{ error }}</div>{% endif %}
+
+<form class="stack panel narrow" action="admin-login.php" method="post">
+  <h2>Admin log in</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Username <input type="text" name="username" maxlength="50" required></label>
+  <label>Password <input type="password" name="password" required></label>
+  {{ ui.captcha(captcha) }}
+  <button class="btn" type="submit">Log in as admin</button>
+</form>
+
+<p class="soft">Are you a customer? <a href="customer-login.php">Customer login</a></p>
+{% endblock %}

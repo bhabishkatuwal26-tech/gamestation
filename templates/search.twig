@@ -1,0 +1,104 @@
+{% extends "base.twig" %}
+{% import "base.twig" as ui %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<p class="eyebrow">Search</p>
+<h1>Find your game</h1>
+<p class="soft">Combine any filters &mdash; they all apply together. Results update live as you type (AJAX), or press Search.</p>
+
+<form class="filters panel" id="filters" action="search-game.php" method="get">
+  <label>Title, publisher or description
+    <input type="text" name="keywords" maxlength="100" autocomplete="off" value="{{ f.keywords }}">
+  </label>
+  <label>Publisher
+    <select name="publisher">
+      <option value="">Any</option>
+      {% for v in publishers %}<option {{ f.publisher == v ? 'selected' }}>{{ v }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Genre
+    <select name="genre">
+      <option value="">Any</option>
+      {% for v in genres %}<option {{ f.genre == v ? 'selected' }}>{{ v }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Platform
+    <select name="platform">
+      <option value="">Any</option>
+      {% for v in platforms %}<option {{ f.platform == v ? 'selected' }}>{{ v }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Year
+    <input type="number" name="year" min="1970" max="2100" step="1" value="{{ f.year }}">
+  </label>
+  <label>Min &pound;
+    <input type="number" name="min_price" min="0" step="0.01" value="{{ f.min_price }}">
+  </label>
+  <label>Max &pound;
+    <input type="number" name="max_price" min="0" step="0.01" value="{{ f.max_price }}">
+  </label>
+  <button class="btn" type="submit">Search</button>
+</form>
+
+<p class="soft" id="status">{% if games is not null %}{{ games|length }} result(s){% endif %}</p>
+<div class="grid" id="results">
+  {% for g in games ?? [] %}{{ ui.card(g) }}{% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ nonce }}">
+  // AJAX live search: send the filters to search-game.php?ajax=1 and draw the results
+  const form    = document.getElementById("filters");
+  const status  = document.getElementById("status");
+  const results = document.getElementById("results");
+  let timer, latest = 0;
+
+  // Build one game card (textContent keeps any HTML in the data harmless)
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function makeCard(g) {
+    const a = el("a", "item");
+    a.href = "game-details.php?id=" + encodeURIComponent(g.game_id);
+    const sw = el("div", "swatch g-" + String(g.genre).toLowerCase());
+    sw.append(el("span", "", g.genre), el("em", "", g.platform), el("em", "yr", g.release_year));
+    const info = el("div", "item-info");
+    const meta = el("small");
+    meta.append(el("b", "", g.publisher), " · " + g.genre);
+    info.append(meta,
+                el("h3", "", g.game_name),
+                el("strong", "", "£" + Number(g.price).toFixed(2)));
+    a.append(sw, info);
+    return a;
+  }
+
+  async function runSearch() {
+    const params = new URLSearchParams(new FormData(form));
+    const hasFilter = [...params.values()].some(v => v.trim() !== "");
+    if (!hasFilter) { status.textContent = ""; results.replaceChildren(); return; }
+
+    const id = ++latest;
+    status.textContent = "Searching...";
+    params.set("ajax", "1");
+    try {
+      const response = await fetch("search-game.php?" + params.toString());
+      const games = await response.json();
+      if (id !== latest) return;   // a newer search has started; ignore this answer
+      status.textContent = games.length + " result(s)";
+      results.replaceChildren(...games.map(makeCard));
+    } catch (err) {
+      status.textContent = "Search failed - check the database settings in db.php.";
+    }
+  }
+
+  // Wait 300ms after the last change before searching
+  form.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 300);
+  });
+</script>
+{% endblock %}

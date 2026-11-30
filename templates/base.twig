@@ -1,0 +1,265 @@
+{# ===== Reusable pieces (imported by the other templates) ===== #}
+{% macro card(g) %}
+  <a class="item" href="game-details.php?id={{ g.game_id }}">
+    <div class="swatch g-{{ g.genre|lower }}"><span>{{ g.genre }}</span><em>{{ g.platform }}</em><em class="yr">{{ g.release_year }}</em></div>
+    <div class="item-info">
+      <small><b>{{ g.publisher }}</b> &middot; {{ g.genre }}</small>
+      <h3>{{ g.game_name }}</h3>
+      <strong>&pound;{{ g.price|number_format(2) }}</strong>
+    </div>
+  </a>
+{% endmacro %}
+
+{% macro captcha(question) %}
+  <label class="captcha">Quick check &mdash; what is {{ question }}?
+    <input type="number" name="captcha" required autocomplete="off">
+  </label>
+{% endmacro %}
+
+{% macro game_fields(g, publishers, genres, platforms) %}
+  <div class="row">
+    <label>Game title
+      <input type="text" name="name" maxlength="150" value="{{ g.game_name|default('') }}" required>
+    </label>
+    <label>Publisher
+      <select name="publisher" required>
+        {% for v in publishers %}<option {{ g.publisher|default('') == v ? 'selected' }}>{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <label>Description
+    <textarea name="description" rows="3" maxlength="2000">{{ g.description|default('') }}</textarea>
+  </label>
+  <div class="row">
+    {% for field, list in {'genre': genres, 'platform': platforms} %}
+      <label>{{ field|capitalize }}
+        <select name="{{ field }}" required>
+          {% for v in list %}<option {{ attribute(g, field)|default('') == v ? 'selected' }}>{{ v }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endfor %}
+    <label>Year
+      <input type="number" name="year" min="1970" max="{{ 'now'|date('Y') + 1 }}" step="1" value="{{ g.release_year|default('now'|date('Y')) }}" required>
+    </label>
+    <label>Price (&pound;)
+      <input type="number" name="price" min="0" max="9999" step="0.01" value="{{ g.price|default('') }}" required>
+    </label>
+  </div>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{% endblock %} &mdash; Game Station</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style nonce="{{ nonce }}">
+    /* ===== Gamer theme: dark + red. Change colours here only. ===== */
+    :root {
+      --bg: #0b0b0f;          /* page background */
+      --surface: #15151c;     /* panels, cards, chips, header */
+      --surface-2: #1e1e28;   /* inputs */
+      --line: #2c2c3a;        /* borders */
+      --text: #ececf1;        /* main text */
+      --muted: #a0a0b2;       /* secondary text */
+      --red: #e3122b;         /* buttons and bars (white text on top) */
+      --red-text: #ff5263;    /* red text on the dark background */
+      --red-glow: rgba(227, 18, 43, .45);
+      --ok: #3ddc97;
+      --bad: #ff6b78;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Inter", system-ui, sans-serif; }
+    a { color: inherit; }
+    h1, h2, h3 { font-family: "Rajdhani", system-ui, sans-serif; font-weight: 700; line-height: 1.05; margin: 0 0 .4em; text-transform: uppercase; letter-spacing: .02em; }
+    h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); }
+    h1 em { font-style: normal; color: var(--red-text); text-shadow: 0 0 24px var(--red-glow); }
+    h2 { font-size: 2rem; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    .soft { color: var(--muted); }
+    .eyebrow { text-transform: uppercase; letter-spacing: .22em; font-size: .72rem; color: var(--red-text); font-weight: 600; }
+    .eyebrow::before { content: "// "; }
+
+    /* Header */
+    .ribbon { background: var(--red); color: #fff; text-align: center; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; padding: 8px; font-weight: 600; }
+    header { background: var(--surface); border-bottom: 2px solid var(--red); box-shadow: 0 6px 30px -12px var(--red-glow); }
+    .brand { display: block; text-align: center; padding: 22px 0 10px; text-decoration: none;
+             font-family: "Orbitron", sans-serif; font-weight: 900; font-size: 2.2rem; letter-spacing: .25em; }
+    .brand:hover { color: var(--red-text); text-shadow: 0 0 18px var(--red-glow); }
+    nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 26px; padding: 6px 0 16px; align-items: center; }
+    nav a, nav button, nav span { font: 600 .78rem "Inter", sans-serif; text-transform: uppercase; letter-spacing: .16em;
+             text-decoration: none; padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; }
+    nav a:hover, nav a.on, nav button:hover { color: var(--text); border-bottom-color: var(--red); }
+    nav span { color: var(--red-text); cursor: default; }
+    nav form { display: inline; }
+
+    main { padding: 40px 0 72px; min-height: 60vh; }
+
+    /* Buttons (slanted edges for a gaming look) */
+    .btn { display: inline-block; background: var(--red); color: #fff; border: 1px solid var(--red); padding: 12px 28px;
+           font: 700 .8rem "Inter", sans-serif; text-transform: uppercase; letter-spacing: .16em; text-decoration: none; cursor: pointer;
+           clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: background .2s, filter .2s; }
+    .btn:hover { background: #ff1f3a; filter: drop-shadow(0 0 10px var(--red-glow)); }
+    .btn.ghost { background: transparent; color: var(--text); border-color: var(--muted); }
+    .btn.ghost:hover { border-color: var(--red); color: var(--red-text); }
+    .btn.danger { background: #8f0f1e; border-color: #8f0f1e; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding-bottom: 56px; border-bottom: 1px solid var(--line); }
+    .hero p { color: var(--muted); max-width: 460px; font-size: 1.05rem; }
+    .hero .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .hero-art { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hero > *, .hero-art div { min-width: 0; }
+    .hero-art div { aspect-ratio: 3/4; border: 1px solid var(--line); }
+    .hero-art div:nth-child(2) { margin-top: 48px; }
+    .art-a { background: linear-gradient(160deg, var(--red), #2a0308 70%); box-shadow: 0 0 40px -6px var(--red-glow); }
+    .art-b { background: repeating-linear-gradient(135deg, var(--surface) 0 14px, var(--surface-2) 14px 28px); }
+    .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--line); text-align: center; }
+    .perks b { display: block; font-family: "Rajdhani", sans-serif; text-transform: uppercase; font-size: 1.4rem; }
+    .perks span { color: var(--muted); font-size: .9rem; }
+
+    /* Game grid */
+    .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin: 48px 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px 20px; }
+    .item { text-decoration: none; display: block; background: var(--surface); border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .item:hover { border-color: var(--red); box-shadow: 0 0 24px -4px var(--red-glow); transform: translateY(-3px); }
+    .swatch { position: relative; aspect-ratio: 4/5; display: grid; place-items: center; overflow: hidden; }
+    .swatch span { font: 700 1.9rem/1.1 "Rajdhani", sans-serif; text-transform: uppercase; opacity: .6; text-align: center; padding: 0 12px; }
+    .swatch em { position: absolute; top: 10px; left: 10px; background: var(--bg); color: var(--text); font: 700 .68rem "Inter";
+                 letter-spacing: .12em; padding: 3px 8px; font-style: normal; }
+    .swatch em.yr { left: auto; right: 10px; background: var(--red); color: #fff; }
+    .item-info { padding: 12px 14px 14px; }
+    .item-info small { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: .7rem; }
+    .item-info small b { color: var(--red-text); }
+    .item-info h3 { font-size: 1.35rem; margin: 2px 0 4px; }
+    .item-info strong { font-family: "Rajdhani", sans-serif; font-size: 1.25rem; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { background: var(--surface); border: 1px solid var(--line); padding: 6px 14px; font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; text-decoration: none; transition: border-color .2s, color .2s; }
+    .chip:hover { border-color: var(--red); color: var(--red-text); }
+
+    /* Cover tiles: one dark gradient per genre (classes, so the strict CSP allows them) */
+    .swatch { color: #fff; }
+    .g-action    { background: linear-gradient(150deg, #e3122b, #3a0610); }
+    .g-adventure { background: linear-gradient(150deg, #0f9b8e, #062a2a); }
+    .g-rpg       { background: linear-gradient(150deg, #7b3fe4, #1e0b3d); }
+    .g-shooter   { background: linear-gradient(150deg, #5a6170, #121419); }
+    .g-sports    { background: linear-gradient(150deg, #1f9d55, #08291a); }
+    .g-racing    { background: linear-gradient(150deg, #f08c00, #3d1d00); }
+    .g-fighting  { background: linear-gradient(150deg, #c2185b, #33061a); }
+    .g-strategy  { background: linear-gradient(150deg, #2f6fd6, #0a1b3d); }
+
+    /* Detail page */
+    .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .detail > .swatch { border: 1px solid var(--line); box-shadow: 0 0 40px -10px var(--red-glow); }
+    .detail .swatch span { font-size: 4rem; }
+    .price { font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 2.2rem; color: var(--red-text); margin: 8px 0 16px; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+    dt { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--muted); padding-top: 3px; }
+    dd { margin: 0; }
+    dd a:hover { color: var(--red-text); }
+
+    /* Forms */
+    .panel { background: var(--surface); border: 1px solid var(--line); border-top: 2px solid var(--red); padding: 28px; }
+    form.stack { display: grid; gap: 16px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+    label { display: grid; gap: 6px; font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+    input, select, textarea { width: 100%; font: 400 1rem "Inter", sans-serif; color: var(--text); background: var(--surface-2);
+             border: 1px solid var(--line); padding: 9px 10px; border-radius: 0; text-transform: none; letter-spacing: 0; color-scheme: dark; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px var(--red-glow); }
+    .captcha input { max-width: 140px; }
+    form.stack .btn { justify-self: start; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .narrow { max-width: 480px; }
+    main p a { color: var(--red-text); }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 18px; align-items: end; }
+    .filters label:first-child { grid-column: span 2; }
+
+    /* AJAX search (type-ahead) */
+    .qs { position: relative; max-width: 720px; margin-top: 24px; }
+    .qs input { font-size: 1.25rem; padding: 16px 18px; border: 1px solid var(--line); border-bottom: 2px solid var(--red); }
+    .qs-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-top: 0;
+               max-height: 440px; overflow-y: auto; box-shadow: 0 18px 40px -16px var(--red-glow); }
+    .qs-list a { display: flex; align-items: center; gap: 14px; padding: 12px 16px; text-decoration: none; border-left: 3px solid transparent; }
+    .qs-list li + li a { border-top: 1px solid var(--line); }
+    .qs-list li.on a { background: var(--surface-2); border-left-color: var(--red); }
+    .qs-dot { flex: none; width: 34px; height: 34px; }
+    .qs-text { flex: 1; min-width: 0; display: grid; }
+    .qs-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qs-text small { color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qs-price { font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--red-text); }
+    .qs mark { background: transparent; color: var(--red-text); text-decoration: underline; text-underline-offset: 3px; }
+    .qs-status { margin-top: 10px; }
+    kbd { font: 600 .75rem "Inter", sans-serif; background: var(--surface-2); border: 1px solid var(--line); padding: 1px 6px; }
+
+    /* Messages */
+    .note { padding: 12px 16px; margin: 0 0 20px; border-left: 3px solid; background: var(--surface); }
+    .note.ok { border-color: var(--ok); color: var(--ok); }
+    .note.bad { border-color: var(--bad); color: var(--bad); }
+
+    footer { background: #060608; border-top: 2px solid var(--red); color: var(--muted); padding: 40px 0; font-size: .85rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    footer b { color: var(--text); font-family: "Orbitron", sans-serif; font-weight: 900; letter-spacing: .2em; font-size: 1.1rem; }
+
+    @media (max-width: 800px) {
+      .hero, .detail, .split { grid-template-columns: 1fr; }
+      .perks { grid-template-columns: 1fr; gap: 12px; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters label:first-child { grid-column: 1 / -1; }
+      .brand { font-size: 1.35rem; letter-spacing: .12em; }
+    }
+  </style>
+</head>
+<body>
+<div class="ribbon">Free UK delivery over &pound;50 &middot; Pre-order the latest releases</div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.php">GAME STATION</a>
+    <nav>
+      {% if is_admin or customer_name %}
+        {# Store menu: only shown after logging in #}
+        {% for page, label in {'index.php': 'Shop', 'search-game.php': 'Search', 'ajax-search.php': 'AJAX Search', 'contact-us.php': 'Contact'} %}
+          <a href="{{ page }}" class="{{ current_page == page or (page == 'index.php' and current_page == 'game-details.php') ? 'on' }}">{{ label }}</a>
+        {% endfor %}
+        {% if is_admin %}
+          <a href="index.php#manage">Add game</a>
+          <span>Admin &middot; {{ admin_name }}</span>
+        {% else %}
+          <span>Hello, {{ customer_name }}</span>
+        {% endif %}
+        <form action="logout.php" method="post">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="customer-login.php" class="{{ current_page == 'customer-login.php' ? 'on' }}">Customer Login</a>
+        <a href="admin-login.php" class="{{ current_page == 'admin-login.php' ? 'on' }}">Admin Login</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>GAME STATION</b>
+    <span>&copy; {{ "now"|date("Y") }} Game Station &middot; Gear up. Play hard. Look good.</span>
+  </div>
+</footer>
+
+<script nonce="{{ nonce }}">
+  // Ask before submitting any form marked with data-confirm (e.g. Delete)
+  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      if (!confirm(form.dataset.confirm)) e.preventDefault();
+    });
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

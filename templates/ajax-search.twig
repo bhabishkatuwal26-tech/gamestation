@@ -1,0 +1,127 @@
+{% extends "base.twig" %}
+{% block title %}AJAX Search{% endblock %}
+{% block content %}
+<p class="eyebrow">AJAX Search</p>
+<h1>Type to find a game</h1>
+<p class="soft">Start typing a title, publisher, genre or platform &mdash; matches appear instantly without reloading the page.
+   Use <kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move and <kbd>Enter</kbd> to open a game.</p>
+
+<div class="qs">
+  <input type="search" id="qs-input" maxlength="100" autocomplete="off" spellcheck="false"
+         placeholder="e.g. zelda, nintendo, rpg, switch..."
+         role="combobox" aria-expanded="false" aria-controls="qs-list" aria-autocomplete="list" aria-label="AJAX search">
+  <ul id="qs-list" class="qs-list" role="listbox" hidden></ul>
+  <p id="qs-status" class="soft qs-status" aria-live="polite"></p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script nonce="{{ nonce }}">
+  // AJAX search: ask ajax-search.php?ajax=1&q=... for the top matches as you type
+  const input  = document.getElementById("qs-input");
+  const list   = document.getElementById("qs-list");
+  const status = document.getElementById("qs-status");
+  let timer, controller, active = -1;
+
+  // Put the matching part of the text inside <mark> (built with text nodes, so data can't inject HTML)
+  function highlight(text, q) {
+    const frag = document.createDocumentFragment();
+    const i = text.toLowerCase().indexOf(q.toLowerCase());
+    if (q === "" || i === -1) { frag.append(text); return frag; }
+    const mark = document.createElement("mark");
+    mark.textContent = text.slice(i, i + q.length);
+    frag.append(text.slice(0, i), mark, text.slice(i + q.length));
+    return frag;
+  }
+
+  function makeRow(g, q, index) {
+    const li = document.createElement("li");
+    li.id = "qs-" + index;
+    li.setAttribute("role", "option");
+
+    const a = document.createElement("a");
+    a.href = "game-details.php?id=" + encodeURIComponent(g.game_id);
+
+    const dot = document.createElement("span");
+    dot.className = "qs-dot g-" + String(g.genre).toLowerCase();
+
+    const text = document.createElement("span");
+    text.className = "qs-text";
+    const title = document.createElement("b");
+    title.append(highlight(g.game_name, q));
+    const meta = document.createElement("small");
+    meta.append(highlight(g.publisher + " · " + g.genre + " · " + g.platform + " · " + g.release_year, q));
+    text.append(title, meta);
+
+    const price = document.createElement("span");
+    price.className = "qs-price";
+    price.textContent = "£" + Number(g.price).toFixed(2);
+
+    a.append(dot, text, price);
+    li.append(a);
+    li.addEventListener("mousemove", function () { setActive(index); });
+    return li;
+  }
+
+  function setActive(index) {
+    const rows = list.children;
+    if (active >= 0 && rows[active]) rows[active].classList.remove("on");
+    active = index;
+    if (active >= 0 && rows[active]) {
+      rows[active].classList.add("on");
+      rows[active].scrollIntoView({ block: "nearest" });
+      input.setAttribute("aria-activedescendant", rows[active].id);
+    } else {
+      input.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  function close() {
+    list.hidden = true;
+    list.replaceChildren();
+    input.setAttribute("aria-expanded", "false");
+    setActive(-1);
+  }
+
+  async function runSearch() {
+    const q = input.value.trim();
+    if (q === "") { close(); status.textContent = ""; return; }
+
+    if (controller) controller.abort();          // cancel the previous, slower request
+    controller = new AbortController();
+    status.textContent = "Searching...";
+    try {
+      const response = await fetch("ajax-search.php?ajax=1&q=" + encodeURIComponent(q), { signal: controller.signal });
+      const games = await response.json();
+      close();
+      if (games.length === 0) {
+        status.textContent = 'No games match "' + q + '".';
+        return;
+      }
+      list.append(...games.map(function (g, i) { return makeRow(g, q, i); }));
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      status.textContent = games.length + (games.length === 8 ? "+ matches - keep typing to narrow it down" : " match(es)");
+    } catch (err) {
+      if (err.name !== "AbortError") status.textContent = "Search failed - check the database settings in db.php.";
+    }
+  }
+
+  // Wait 250ms after the last key press before searching
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, 250);
+  });
+
+  // Keyboard: arrows move through the results, Enter opens one, Escape closes the list
+  input.addEventListener("keydown", function (e) {
+    const count = list.children.length;
+    if (e.key === "ArrowDown" && count) { e.preventDefault(); setActive((active + 1) % count); }
+    else if (e.key === "ArrowUp" && count) { e.preventDefault(); setActive((active - 1 + count) % count); }
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); list.children[active].querySelector("a").click(); }
+    else if (e.key === "Escape") { close(); }
+  });
+
+  input.focus();
+</script>
+{% endblock %}

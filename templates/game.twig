@@ -1,0 +1,44 @@
+{% extends "base.twig" %}
+{% import "base.twig" as ui %}
+{% block title %}{{ game ? game.game_name : 'Not found' }}{% endblock %}
+{% block content %}
+<p><a href="index.php#shop" class="soft">&larr; Back to all games</a></p>
+
+{% if not game %}
+  <div class="note bad">Sorry, that game could not be found.</div>
+{% else %}
+  {% if msg == 'updated' %}<div class="note ok">Game updated.</div>{% endif %}
+  {% for e in errors %}<div class="note bad">{{ e }}</div>{% endfor %}
+
+  <article class="detail">
+    <div class="swatch g-{{ game.genre|lower }}"><span>{{ game.genre }}</span><em>{{ game.platform }}</em><em class="yr">{{ game.release_year }}</em></div>
+    <div>
+      <p class="eyebrow">{{ game.publisher }} &middot; {{ game.genre }}</p>
+      <h1>{{ game.game_name }}</h1>
+      <p class="price">&pound;{{ game.price|number_format(2) }}</p>
+      <p>{{ game.description|nl2br }}</p>
+      <dl>
+        <dt>Publisher</dt><dd><a href="search-game.php?publisher={{ game.publisher|url_encode }}">{{ game.publisher }}</a></dd>
+        <dt>Genre</dt><dd><a href="search-game.php?genre={{ game.genre|url_encode }}">{{ game.genre }}</a></dd>
+        <dt>Platform</dt><dd><a href="search-game.php?platform={{ game.platform|url_encode }}">{{ game.platform }}</a></dd>
+        <dt>Year</dt><dd><a href="search-game.php?year={{ game.release_year }}">{{ game.release_year }}</a></dd>
+        <dt>Item no.</dt><dd>GS-{{ '%04d'|format(game.game_id) }}</dd>
+      </dl>
+
+      {% if is_admin %}
+        <form class="stack panel" action="game-details.php?id={{ game.game_id }}" method="post">
+          <h2>Edit game</h2>
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          {{ ui.game_fields(game, publishers, genres, platforms) }}
+          <button class="btn" type="submit">Save changes</button>
+        </form>
+        <form action="delete-game.php" method="post" data-confirm="Delete this game?">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="id" value="{{ game.game_id }}">
+          <p><button class="btn danger" type="submit">Delete game</button></p>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+{% endif %}
+{% endblock %}
