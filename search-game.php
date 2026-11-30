@@ -1,7 +1,7 @@
 <?php
   // SEARCH on several criteria at once (all combined with AND):
   // keywords + publisher + genre + platform + year + min price + max price.
-  // The same page also answers AJAX live search: search-game.php?ajax=1&keywords=...
+  // The same page also answers AJAX live search: search-game.php?ajax=1&keywords=
   require "init.php";
   require_login();   // only logged-in customers and admins can see the store
 
