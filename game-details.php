@@ -1,5 +1,6 @@
 <?php
   // READ one game, and UPDATE it (admins only)
+  //
   require "init.php";
   require_login();   // only logged-in customers and admins can see the store
 
