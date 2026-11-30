@@ -12,6 +12,7 @@
   }
 
   // Prepared statement stops SQL injection
+  //
   $stmt = db()->prepare("INSERT INTO store_games(game_name, publisher, description, genre, platform, release_year, price)
                          VALUES(?, ?, ?, ?, ?, ?, ?)");
   $stmt->bind_param("sssssid", $g["name"], $g["publisher"], $g["description"], $g["genre"], $g["platform"], $g["year"], $g["price"]);
