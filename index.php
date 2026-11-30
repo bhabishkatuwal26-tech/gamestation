@@ -1,5 +1,6 @@
 <?php
   // HOME + READ: shows the shop front and every game
+  //
   require "init.php";
   require_login();   // only logged-in customers and admins can see the store
 
