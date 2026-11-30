@@ -3,6 +3,7 @@
   //   ajax-search.php            -> shows the page
   //   ajax-search.php?ajax=1&q=  -> returns the top matches as JSON (used by the page)
   // Titles that START with the text are listed first, then any other match.
+//
   require "init.php";
   require_login();   // only logged-in customers and admins can see the store
 
